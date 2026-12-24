@@ -1,0 +1,162 @@
+=======
+Numbers
+=======
+
+n = 0; n = 42; n = 3.75; n = .5; n = 6.; n = 2e10; n = 1.5E-3; n = 0x1F; n = NaN; n = Infinity;
+
+---
+
+(program
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (number))))
+
+=================================
+Negative infinity and subtraction
+=================================
+
+low = -Infinity; gap = high -Infinity;
+
+---
+
+(program
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (unary_expression
+        (number))))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (binary_expression
+        (identifier)
+        (number)))))
+
+===================
+Strings and escapes
+===================
+
+s = "say \"go\"\n"; s = 'it\'s \x41 \u0042 \u{1F4E6}';
+s = "// not a comment /* either */";
+
+---
+
+(program
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (string)))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (string)))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (string))))
+
+===================
+Regular expressions
+===================
+
+r = /ab+c/; r = /^[a-z\/]*\d{2}$/gi;
+
+---
+
+(program
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (regex
+        (regex_pattern))))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (regex
+        (regex_pattern)
+        (regex_flags)))))
+
+=========
+Constants
+=========
+
+c = [true, false, null, undefined];
+
+---
+
+(program
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (array
+        (true)
+        (false)
+        (null)
+        (undefined)))))
+
+===================================
+Identifiers with unusual characters
+===================================
+
+var _a:int; var $b:int; var §c§:int; var #d:int; var émile:int;
+
+---
+
+(program
+  (variable_declaration
+    (identifier)
+    (type_hint
+      (identifier)))
+  (variable_declaration
+    (identifier)
+    (type_hint
+      (identifier)))
+  (variable_declaration
+    (identifier)
+    (type_hint
+      (identifier)))
+  (variable_declaration
+    (identifier)
+    (type_hint
+      (identifier)))
+  (variable_declaration
+    (identifier)
+    (type_hint
+      (identifier))))

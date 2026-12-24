@@ -1,0 +1,254 @@
+============
+Conditionals
+============
+
+if (total > 0) {
+    ship();
+} else if (total < 0) recount();
+else {
+}
+
+---
+
+(program
+  (if_statement
+    (parenthesized_expression
+      (binary_expression
+        (identifier)
+        (number)))
+    (statement_block
+      (expression_statement
+        (call_expression
+          (identifier))))
+    (else_clause
+      (if_statement
+        (parenthesized_expression
+          (binary_expression
+            (identifier)
+            (number)))
+        (expression_statement
+          (call_expression
+            (identifier)))
+        (else_clause
+          (statement_block))))))
+
+======
+Switch
+======
+
+switch (code) {
+    case "crate": case "pallet":
+        pack(); break;
+    default: hold();
+}
+
+---
+
+(program
+  (switch_statement
+    (parenthesized_expression
+      (identifier))
+    (switch_body
+      (switch_case
+        (string))
+      (switch_case
+        (string)
+        (expression_statement
+          (call_expression
+            (identifier)))
+        (break_statement))
+      (switch_default
+        (expression_statement
+          (call_expression
+            (identifier)))))))
+
+=========
+For loops
+=========
+
+for (var i:int = 0, n:int = items.length; i < n; i++) trace(i);
+for (;;) break;
+for (k = 0; k < 3; ++k, --rest) {}
+
+---
+
+(program
+  (for_statement
+    (identifier)
+    (type_hint
+      (identifier))
+    (number)
+    (identifier)
+    (type_hint
+      (identifier))
+    (member_expression
+      (identifier)
+      (identifier))
+    (expression_statement
+      (binary_expression
+        (identifier)
+        (identifier)))
+    (update_expression
+      (identifier))
+    (expression_statement
+      (call_expression
+        (identifier)
+        (identifier))))
+  (for_statement
+    (empty_statement)
+    (empty_statement)
+    (break_statement))
+  (for_statement
+    (expression_statement
+      (assignment_expression
+        (identifier)
+        (number)))
+    (expression_statement
+      (binary_expression
+        (identifier)
+        (number)))
+    (sequence_expression
+      (update_expression
+        (identifier))
+      (update_expression
+        (identifier)))
+    (statement_block)))
+
+===================
+For in and for each
+===================
+
+for (var key:String in prices) trace(key);
+for each (var price:Number in prices) total += price;
+for
+each (price in prices) {}
+
+---
+
+(program
+  (for_in_statement
+    (identifier)
+    (type_hint
+      (identifier))
+    (identifier)
+    (expression_statement
+      (call_expression
+        (identifier)
+        (identifier))))
+  (for_each_in_statement
+    (identifier)
+    (type_hint
+      (identifier))
+    (identifier)
+    (expression_statement
+      (augmented_assignment_expression
+        (identifier)
+        (identifier))))
+  (for_each_in_statement
+    (identifier)
+    (identifier)
+    (statement_block)))
+
+==================
+While, do and with
+==================
+
+while (queue.length > 0) queue.pop();
+do { attempts--; } while (attempts);
+with (settings) { depth = 2; }
+
+---
+
+(program
+  (while_statement
+    (parenthesized_expression
+      (binary_expression
+        (member_expression
+          (identifier)
+          (identifier))
+        (number)))
+    (expression_statement
+      (call_expression
+        (member_expression
+          (identifier)
+          (identifier)))))
+  (do_statement
+    (statement_block
+      (expression_statement
+        (update_expression
+          (identifier))))
+    (parenthesized_expression
+      (identifier)))
+  (with_statement
+    (parenthesized_expression
+      (identifier))
+    (statement_block
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (number))))))
+
+==========
+Exceptions
+==========
+
+try { load();
+} catch (error:IOError) {
+    throw error;
+} catch (other) {
+    throw new Error("unreadable crate");
+} finally { close(); }
+
+---
+
+(program
+  (try_statement
+    (statement_block
+      (expression_statement
+        (call_expression
+          (identifier))))
+    (catch_clause
+      (identifier)
+      (type_hint
+        (identifier))
+      (statement_block
+        (throw_statement
+          (identifier))))
+    (catch_clause
+      (identifier)
+      (statement_block
+        (throw_statement
+          (call_expression
+            (new_expression
+              (identifier))
+            (string)))))
+    (finally_clause
+      (statement_block
+        (expression_statement
+          (call_expression
+            (identifier)))))))
+
+================
+Labels and jumps
+================
+
+outer: while (true) {
+    continue outer;
+    break outer;
+    return;
+}
+
+---
+
+(program
+  (labeled_statement
+    (identifier)
+    (while_statement
+      (parenthesized_expression
+        (true))
+      (statement_block
+        (continue_statement
+          (identifier))
+        (break_statement
+          (identifier))
+        (return_statement)))))

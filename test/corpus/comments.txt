@@ -1,0 +1,65 @@
+=======================
+Line and block comments
+=======================
+
+// heading
+var a:int; // trailing
+/* block */
+var b:int; /* trailing */
+
+---
+
+(program
+  (line_comment)
+  (variable_declaration
+    (identifier)
+    (type_hint
+      (identifier)))
+  (line_comment)
+  (block_comment)
+  (variable_declaration
+    (identifier)
+    (type_hint
+      (identifier)))
+  (block_comment))
+
+===========================================
+Block comments containing stars and slashes
+===========================================
+
+/**/
+/***/
+/**
+ * Documented * with stars ** and a / slash
+ **/
+var a:int;
+/* a // b /* c */
+var b:int;
+/* closing run ***/
+var c:int = 4 / 2 * 1;
+
+---
+
+(program
+  (block_comment)
+  (block_comment)
+  (block_comment)
+  (variable_declaration
+    (identifier)
+    (type_hint
+      (identifier)))
+  (block_comment)
+  (variable_declaration
+    (identifier)
+    (type_hint
+      (identifier)))
+  (block_comment)
+  (variable_declaration
+    (identifier)
+    (type_hint
+      (identifier))
+    (binary_expression
+      (binary_expression
+        (number)
+        (number))
+      (number))))

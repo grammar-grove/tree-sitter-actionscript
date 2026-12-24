@@ -1,0 +1,468 @@
+=====================
+Arithmetic precedence
+=====================
+
+x = a + b * c - d / e % f;
+
+---
+
+(program
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (binary_expression
+        (binary_expression
+          (identifier)
+          (binary_expression
+            (identifier)
+            (identifier)))
+        (binary_expression
+          (binary_expression
+            (identifier)
+            (identifier))
+          (identifier))))))
+
+=========================
+Shifts and bit operations
+=========================
+
+mask = a << 2 | b >> 1 & c >>> 3 ^ d;
+
+---
+
+(program
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (binary_expression
+        (binary_expression
+          (identifier)
+          (number))
+        (binary_expression
+          (binary_expression
+            (binary_expression
+              (identifier)
+              (number))
+            (binary_expression
+              (identifier)
+              (number)))
+          (identifier))))))
+
+=============================
+Equality, relations and logic
+=============================
+
+ok = a === b && c !== d || e != f && g <= h && i is Crate && j instanceof Shelf && k in m;
+
+---
+
+(program
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (binary_expression
+        (binary_expression
+          (binary_expression
+            (identifier)
+            (identifier))
+          (binary_expression
+            (identifier)
+            (identifier)))
+        (binary_expression
+          (binary_expression
+            (binary_expression
+              (binary_expression
+                (binary_expression
+                  (identifier)
+                  (identifier))
+                (binary_expression
+                  (identifier)
+                  (identifier)))
+              (binary_expression
+                (identifier)
+                (identifier)))
+            (binary_expression
+              (identifier)
+              (identifier)))
+          (binary_expression
+            (identifier)
+            (identifier)))))))
+
+===================
+Compound assignment
+===================
+
+a += 1; a -= 1; a *= 2; a /= 2; a %= 3;
+a <<= 1; a >>= 1; a >>>= 1; a &= 3; a ^= 3; a |= 3;
+ready &&= loaded;
+label ||= "none";
+
+---
+
+(program
+  (expression_statement
+    (augmented_assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (augmented_assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (augmented_assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (augmented_assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (augmented_assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (augmented_assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (augmented_assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (augmented_assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (augmented_assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (augmented_assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (augmented_assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (augmented_assignment_expression
+      (identifier)
+      (identifier)))
+  (expression_statement
+    (augmented_assignment_expression
+      (identifier)
+      (string))))
+
+================
+Unary and update
+================
+
+v = !done; v = -offset; v = +text; v = ~bits; v = typeof v; v = void 0; delete cache[id]; n++; --n;
+
+---
+
+(program
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (unary_expression
+        (identifier))))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (unary_expression
+        (identifier))))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (unary_expression
+        (identifier))))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (unary_expression
+        (identifier))))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (unary_expression
+        (identifier))))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (unary_expression
+        (number))))
+  (expression_statement
+    (unary_expression
+      (subscript_expression
+        (identifier)
+        (identifier))))
+  (expression_statement
+    (update_expression
+      (identifier)))
+  (expression_statement
+    (update_expression
+      (identifier))))
+
+================
+Ternary and cast
+================
+
+size = box is Crate ? (box as Crate).size : box as Vector.<int>;
+
+---
+
+(program
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (ternary_expression
+        (binary_expression
+          (identifier)
+          (identifier))
+        (member_expression
+          (parenthesized_expression
+            (cast_expression
+              (identifier)
+              (identifier)))
+          (identifier))
+        (cast_expression
+          (identifier)
+          (generic_data_type
+            (identifier)
+            (identifier)))))))
+
+===============================
+Calls, members and construction
+===============================
+
+var p:Point = new flash.geom.Point(1, 2).add(origin); grid[y][x] = make()(3);
+
+---
+
+(program
+  (variable_declaration
+    (identifier)
+    (type_hint
+      (identifier))
+    (call_expression
+      (member_expression
+        (call_expression
+          (new_expression
+            (member_expression
+              (member_expression
+                (identifier)
+                (identifier))
+              (identifier)))
+          (number)
+          (number))
+        (identifier))
+      (identifier)))
+  (expression_statement
+    (assignment_expression
+      (subscript_expression
+        (subscript_expression
+          (identifier)
+          (identifier))
+        (identifier))
+      (call_expression
+        (call_expression
+          (identifier))
+        (number)))))
+
+===================
+Anonymous functions
+===================
+
+items.forEach(function (item:*, at:int, all:Array):void { trace(item); });
+var f:Function = function named() {};
+
+---
+
+(program
+  (expression_statement
+    (call_expression
+      (member_expression
+        (identifier)
+        (identifier))
+      (anonymous_function
+        (function_parameters
+          (identifier)
+          (type_hint
+            (any_type))
+          (identifier)
+          (type_hint
+            (identifier))
+          (identifier)
+          (type_hint
+            (identifier)))
+        (type_hint
+          (identifier))
+        (statement_block
+          (expression_statement
+            (call_expression
+              (identifier)
+              (identifier)))))))
+  (variable_declaration
+    (identifier)
+    (type_hint
+      (identifier))
+    (anonymous_function
+      (identifier)
+      (statement_block))))
+
+=========================
+Object and array literals
+=========================
+
+var table:Object = {id: 7, "full name": "Crate", 3: [], nested: {}};
+var list:Array = [1, [2, 3]];
+
+---
+
+(program
+  (variable_declaration
+    (identifier)
+    (type_hint
+      (identifier))
+    (object
+      (pair
+        (identifier)
+        (number))
+      (pair
+        (string)
+        (string))
+      (pair
+        (number)
+        (array))
+      (pair
+        (identifier)
+        (object))))
+  (variable_declaration
+    (identifier)
+    (type_hint
+      (identifier))
+    (array
+      (number)
+      (array
+        (number)
+        (number)))))
+
+==========
+E4X access
+==========
+
+names = stock..item;
+tag = node.@id;
+all = node.*;
+value = node.depot_internal::count;
+match = node.(total > 2);
+
+---
+
+(program
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (descendant_expression
+        (identifier)
+        (identifier))))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (member_expression
+        (identifier)
+        (identifier))))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (member_expression
+        (identifier))))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (namespace_expression
+        (member_expression
+          (identifier)
+          (identifier))
+        (identifier))))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (member_expression
+        (identifier)
+        (parenthesized_expression
+          (binary_expression
+            (identifier)
+            (number)))))))
+
+============
+XML literals
+============
+
+var empty:XML = <shelf id="a1"/>;
+var full:XML = <shelf><item>Blue crate, size 2.</item><item/></shelf>;
+
+---
+
+(program
+  (variable_declaration
+    (identifier)
+    (type_hint
+      (identifier))
+    (xml
+      (identifier)
+      (xml_attribute
+        (identifier)
+        (string))))
+  (variable_declaration
+    (identifier)
+    (type_hint
+      (identifier))
+    (xml
+      (identifier)
+      (xml
+        (identifier)
+        (identifier))
+      (xml
+        (identifier))
+      (identifier))))
+
+===========================
+Qualified constructor names
+===========================
+
+a = new flash.geom.Point(1, 2); b = new factories[kind](); c = new (lookup(kind))();
+
+---
+
+(program
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (call_expression
+        (new_expression
+          (member_expression
+            (member_expression
+              (identifier)
+              (identifier))
+            (identifier)))
+        (number)
+        (number))))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (call_expression
+        (new_expression
+          (subscript_expression
+            (identifier)
+            (identifier))))))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (call_expression
+        (new_expression
+          (parenthesized_expression
+            (call_expression
+              (identifier)
+              (identifier))))))))

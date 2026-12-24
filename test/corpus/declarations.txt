@@ -1,0 +1,343 @@
+==============================================
+Package with imports and a namespace directive
+==============================================
+
+package depot.stock {
+    import flash.utils.Dictionary;
+    import depot.tools.*;
+    use namespace depot_internal;
+}
+
+---
+
+(program
+  (package_declaration
+    (scoped_data_type
+      (identifier)
+      (identifier))
+    (statement_block
+      (import_statement
+        (scoped_data_type
+          (identifier)
+          (scoped_data_type
+            (identifier)
+            (identifier))))
+      (import_statement
+        (scoped_data_type
+          (identifier)
+          (scoped_data_type
+            (identifier)
+            (any_type))))
+      (use_statement
+        (identifier)))))
+
+===============
+Unnamed package
+===============
+
+package { /* empty */ }
+
+---
+
+(program
+  (package_declaration
+    (statement_block
+      (block_comment))))
+
+====================================
+Class with base class and interfaces
+====================================
+
+public final class Shelf extends Fixture implements ICounted, depot.ILabelled {
+    public static const SLOTS:int = 12;
+    private var label:String, width:Number = 2.5;
+
+    public function Shelf(label:String = "empty") {
+        super();
+        this.label = label;
+    }
+}
+
+---
+
+(program
+  (class_declaration
+    (class_attribut)
+    (class_attribut)
+    (identifier)
+    (identifier)
+    (identifier)
+    (scoped_data_type
+      (identifier)
+      (identifier))
+    (statement_block
+      (constant_declaration
+        (property_attribut)
+        (property_attribut)
+        (identifier)
+        (type_hint
+          (identifier))
+        (number))
+      (variable_declaration
+        (property_attribut)
+        (identifier)
+        (type_hint
+          (identifier))
+        (identifier)
+        (type_hint
+          (identifier))
+        (number))
+      (function_declaration
+        (property_attribut)
+        (identifier)
+        (function_parameters
+          (identifier)
+          (type_hint
+            (identifier))
+          (string))
+        (statement_block
+          (expression_statement
+            (call_expression
+              (identifier)))
+          (expression_statement
+            (assignment_expression
+              (member_expression
+                (identifier)
+                (identifier))
+              (identifier))))))))
+
+==============================
+Dynamic class with annotations
+==============================
+
+[Bindable]
+[Event(name="restock", type="flash.events.Event")]
+dynamic class Crate {
+    [Inject]
+    public var supplier:Object;
+}
+
+---
+
+(program
+  (class_declaration
+    (annotation
+      (identifier))
+    (annotation
+      (identifier)
+      (assignment_expression
+        (identifier)
+        (string))
+      (assignment_expression
+        (identifier)
+        (string)))
+    (class_attribut)
+    (identifier)
+    (statement_block
+      (variable_declaration
+        (annotation
+          (identifier))
+        (property_attribut)
+        (identifier)
+        (type_hint
+          (identifier))))))
+
+=========
+Interface
+=========
+
+internal interface ICounted extends ILabelled, IStored {
+    function total():int;
+    function get capacity():uint;
+    function set capacity(value:uint):void;
+}
+
+---
+
+(program
+  (interface_declaration
+    (interface_attribut)
+    (identifier)
+    (identifier)
+    (identifier)
+    (method_declaration
+      (identifier)
+      (type_hint
+        (identifier)))
+    (method_declaration
+      (accessor)
+      (identifier)
+      (type_hint
+        (identifier)))
+    (method_declaration
+      (accessor)
+      (identifier)
+      (function_parameters
+        (identifier)
+        (type_hint
+          (identifier)))
+      (type_hint
+        (identifier)))))
+
+========================================
+Accessors and functions named get or set
+========================================
+
+override protected function get area():Number { return side * side; }
+function set(key:String):void {}
+function get():* { return null; }
+
+---
+
+(program
+  (function_declaration
+    (property_attribut)
+    (property_attribut)
+    (accessor)
+    (identifier)
+    (type_hint
+      (identifier))
+    (statement_block
+      (return_statement
+        (binary_expression
+          (identifier)
+          (identifier)))))
+  (function_declaration
+    (function_parameters
+      (identifier)
+      (type_hint
+        (identifier)))
+    (type_hint
+      (identifier))
+    (statement_block))
+  (function_declaration
+    (type_hint
+      (any_type))
+    (statement_block
+      (return_statement
+        (null)))))
+
+===============
+Rest parameters
+===============
+
+function gather(first:int, ...others):Array {}
+function collect(...items:Array):void {}
+
+---
+
+(program
+  (function_declaration
+    (identifier)
+    (function_parameters
+      (identifier)
+      (type_hint
+        (identifier))
+      (rest
+        (identifier)))
+    (type_hint
+      (identifier))
+    (statement_block))
+  (function_declaration
+    (identifier)
+    (function_parameters
+      (rest
+        (identifier)
+        (type_hint
+          (identifier))))
+    (type_hint
+      (identifier))
+    (statement_block)))
+
+=======================
+Variables and constants
+=======================
+
+var total;
+var first:int = 1, second:int = 2;
+const LIMIT:uint = 40, STEP:uint = 5;
+var anything:* = undefined;
+
+---
+
+(program
+  (variable_declaration
+    (identifier))
+  (variable_declaration
+    (identifier)
+    (type_hint
+      (identifier))
+    (number)
+    (identifier)
+    (type_hint
+      (identifier))
+    (number))
+  (constant_declaration
+    (identifier)
+    (type_hint
+      (identifier))
+    (number)
+    (identifier)
+    (type_hint
+      (identifier))
+    (number))
+  (variable_declaration
+    (identifier)
+    (type_hint
+      (any_type))
+    (undefined)))
+
+============
+Vector types
+============
+
+var rows:Vector.<Vector.<int>> = new Vector.<Vector.<int>>();
+var sizes:Vector.<uint> = new <uint>[3, 4];
+
+---
+
+(program
+  (variable_declaration
+    (identifier)
+    (type_hint
+      (generic_data_type
+        (identifier)
+        (generic_data_type
+          (identifier)
+          (identifier))))
+    (call_expression
+      (new_expression
+        (generic_data_type
+          (identifier)
+          (generic_data_type
+            (identifier)
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (type_hint
+      (generic_data_type
+        (identifier)
+        (identifier)))
+    (new_expression
+      (vector
+        (identifier)
+        (array
+          (number)
+          (number))))))
+
+=====================
+Namespace declaration
+=====================
+
+public namespace depot_internal = "http://example.com/depot";
+namespace drafts;
+
+---
+
+(program
+  (namespace_declaration
+    (property_attribut)
+    (identifier)
+    (string))
+  (namespace_declaration
+    (identifier)))
