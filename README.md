@@ -14,7 +14,8 @@ anew from the ActionScript 3 language reference. The repository is not a fork: d
 
 ## Known limitations
 
-- A semicolon may be left out only at the end of a line or before `}`, so `if (a) b() else c()` is an error.
+- A semicolon may be left out at the end of a line, before `}` and before `else`, not between two other statements on
+  one line.
 - As in ECMAScript, a line that starts with `[` or `(` continues the line before. Metadata on a line of its own is told
   apart by its capitalised name.
 

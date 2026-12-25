@@ -133,6 +133,18 @@ static bool starts_statement(TSLexer *lexer) {
     return true;
 }
 
+// `else` ends the statement before it wherever it stands, as in `if (a) b() else c()`: the word is reserved, so nothing
+// else it could continue.
+static bool is_else(TSLexer *lexer) {
+    for (const char *c = "else"; *c; c++) {
+        if (lexer->lookahead != *c) {
+            return false;
+        }
+        skip(lexer);
+    }
+    return !is_word(lexer->lookahead);
+}
+
 bool tree_sitter_actionscript_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     if (!valid_symbols[AUTOMATIC_SEMICOLON]) {
         return false;
@@ -148,7 +160,7 @@ bool tree_sitter_actionscript_external_scanner_scan(void *payload, TSLexer *lexe
         return true;
     }
     if (!newline) {
-        return false;
+        return is_else(lexer);
     }
 
     switch (lexer->lookahead) {

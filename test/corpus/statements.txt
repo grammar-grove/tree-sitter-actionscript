@@ -444,3 +444,33 @@ include(include);
     (call_expression
       (identifier)
       (identifier))))
+
+================================================================================
+A semicolon left out before else on one line
+================================================================================
+
+if (a) b() else c()
+if (a) x = 1 else return
+
+--------------------------------------------------------------------------------
+
+(program
+  (if_statement
+    (parenthesized_expression
+      (identifier))
+    (expression_statement
+      (call_expression
+        (identifier)))
+    (else_clause
+      (expression_statement
+        (call_expression
+          (identifier)))))
+  (if_statement
+    (parenthesized_expression
+      (identifier))
+    (expression_statement
+      (assignment_expression
+        (identifier)
+        (number)))
+    (else_clause
+      (return_statement))))
