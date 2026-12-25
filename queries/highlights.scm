@@ -40,9 +40,12 @@
   "typeof" "use" "var" "void" "while" "with" "dynamic" "include"
 ] @keyword
 
+; `default xml namespace` is one unnamed token; the captures of the other children apply inside this one.
+(default_namespace_statement) @keyword
+
 [
   "=" "+" "-" "*" "/" "%" "==" "!=" "===" "!==" "<" ">" "<=" ">=" "<<" ">>" ">>>" "&" "^" "|" "&&" "||" "!" "~"
-  "++" "--" "+=" "-=" "*=" "/=" "%=" "<<=" ">>=" ">>>=" "&=" "^=" "|=" "&&=" "||=" "?"
+  "++" "--" "+=" "-=" "*=" "/=" "%=" "<<=" ">>=" ">>>=" "&=" "^=" "|=" "&&=" "||=" "?" "<>" "</>"
 ] @operator
 
 ["." ".." "::" "," ";" ":"] @punctuation.delimiter
