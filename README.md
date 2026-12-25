@@ -12,7 +12,11 @@ The grammar starts from the source files of
 `24919034fc78fdf9bedaac6616b6a60af20ab9b5`. Upstream history was not carried over, and the tests here were written
 anew from the ActionScript 3 language reference. The repository is not a fork: do not merge upstream into it.
 
-Statements must end with a semicolon: automatic semicolon insertion is not supported.
+## Known limitations
+
+- A semicolon may be left out only at the end of a line or before `}`, so `if (a) b() else c()` is an error.
+- As in ECMAScript, a line that starts with `[` or `(` continues the line before. Metadata on a line of its own is told
+  apart by its capitalised name.
 
 ## Use
 
@@ -38,7 +42,7 @@ pins commits by SHA.
 ## License
 
 [MIT](LICENSE). The copyright lines cover the upstream grammar (Rileran), rules it shares with
-[jcs090218/tree-sitter-actionscript](https://github.com/jcs090218/tree-sitter-actionscript) (Jen-Chieh Shen), rules taken from
+[jcs090218/tree-sitter-actionscript](https://github.com/jcs090218/tree-sitter-actionscript) (Jen-Chieh Shen), rules and the semicolon scanner taken from
 [tree-sitter-javascript](https://github.com/tree-sitter/tree-sitter-javascript) (Max Brunsfeld), `queries/tags.scm`
 taken from [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack) (Kreuzberg, Inc.) and
 the changes made here.

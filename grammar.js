@@ -24,20 +24,26 @@ const PREC = {
 module.exports = grammar({
   name: "actionscript",
 
-  extras: ($) => [$.line_comment, $.block_comment, /\s/],
+  // A semicolon the source leaves out at the end of a line, as tree-sitter-javascript reads it.
+  externals: ($) => [$._automatic_semicolon],
+
+  extras: ($) => [$.line_comment, $.block_comment, /[\s\uFEFF\u00A0\u2028\u2029]/],
 
   supertypes: ($) => [$.declaration, $.expression, $.primary_expression],
 
   conflicts: ($) => [
+    [$._declaration_annotation, $._statement_annotation],
+    [$.property_attribut, $.primary_expression],
     [$.sequence_expression, $.pair],
     [$.annotation, $.primary_expression],
     [$.class_attribut, $.property_attribut],
     [$.primary_expression, $.for_in_statement],
+    [$.primary_expression, $.for_each_in_statement],
   ],
 
   word: ($) => $.identifier,
 
-  inline: ($) => [$._expressions, $.statement],
+  inline: ($) => [$._expressions, $.statement, $._assignable, $._xml_tag],
 
   rules: {
     program: ($) => repeat($.statement),
@@ -57,18 +63,18 @@ module.exports = grammar({
 
     namespace_declaration: ($) =>
       seq(
-        repeat($.annotation),
+        repeat($._declaration_annotation),
         repeat($.property_attribut),
         "namespace",
         field("name", $.identifier),
         optional(seq("=", field("value", $.expression))),
-        ";",
+        $._semicolon,
       ),
     package_declaration: ($) => seq("package", optional(field("name", $._data_type)), field("body", $.statement_block)),
 
     class_declaration: ($) =>
       seq(
-        repeat($.annotation),
+        repeat($._declaration_annotation),
         repeat($.class_attribut),
         "class",
         field("name", $._data_type),
@@ -77,20 +83,31 @@ module.exports = grammar({
         field("body", $.statement),
       ),
 
-    annotation: ($) => seq("[", sep1(seq($.identifier, optional(seq("(", sep1($.expression, ","), ")"))), ","), "]"),
+    annotation: ($) =>
+      seq("[", sep1(seq($.identifier, optional(seq("(", optional(sep1($.expression, ",")), ")"))), ","), "]"),
+    // Metadata belongs to the declaration after it where there is one, and else stands alone, as `[Event]` does
+    // at the end of a class. Both outrank reading the brackets as an array. The optional `;` also keeps these rules
+    // from being merged into `annotation`, which would drop their precedence.
+    _declaration_annotation: ($) => prec.dynamic(2, seq($.annotation, optional(";"))),
+    _statement_annotation: ($) => prec.dynamic(1, seq($.annotation, optional(";"))),
 
     // https://help.adobe.com/fr_FR/as3/learn/WS5b3ccc516d4fbf351e63e3d118a9b90204-7f36.html
     class_attribut: ($) => choice("dynamic", "final", "internal", "public"),
 
     interface_declaration: ($) =>
       seq(
-        repeat($.annotation),
+        repeat($._declaration_annotation),
         optional($.interface_attribut),
         "interface",
         field("name", $.identifier),
         optional(field("supertype", seq("extends", sep1($._data_type, ",")))),
         "{",
-        field("body", repeat($.method_declaration)),
+        field(
+          "body",
+          repeat(
+            choice($.method_declaration, $.include_statement, $.import_statement, $.use_statement, $.empty_statement),
+          ),
+        ),
         "}",
       ),
 
@@ -99,7 +116,7 @@ module.exports = grammar({
 
     method_declaration: ($) =>
       seq(
-        repeat($.annotation),
+        repeat($._declaration_annotation),
         "function",
         optional($.accessor),
         field("name", choice("get", "set", $.identifier)),
@@ -107,22 +124,27 @@ module.exports = grammar({
         field("parameters", optional($.function_parameters)),
         ")",
         optional(field("return_type", $.type_hint)),
-        ";",
+        $._semicolon,
       ),
 
+    // Above `anonymous_function`: `function name() {}` where a statement stands is a declaration.
     function_declaration: ($) =>
-      seq(
-        repeat($.annotation),
-        repeat($.property_attribut),
-        "function",
-        optional($.accessor),
-        // awful way to allow function named 'get' or 'set'
-        field("name", choice("get", "set", $.identifier)),
-        "(",
-        field("parameters", optional($.function_parameters)),
-        ")",
-        optional(field("return_type", $.type_hint)),
-        field("body", $.statement_block),
+      prec.right(
+        PREC.PRIMARY + 1,
+        seq(
+          repeat($._declaration_annotation),
+          repeat($.property_attribut),
+          "function",
+          optional($.accessor),
+          // awful way to allow function named 'get' or 'set'
+          field("name", choice("get", "set", $.identifier)),
+          "(",
+          field("parameters", optional($.function_parameters)),
+          ")",
+          optional(field("return_type", $.type_hint)),
+          // A `native` function has no body.
+          choice(field("body", $.statement_block), ";"),
+        ),
       ),
 
     function_parameters: ($) =>
@@ -135,7 +157,13 @@ module.exports = grammar({
       ),
 
     variable_declaration: ($) =>
-      seq(repeat($.annotation), repeat($.property_attribut), "var", sep1($._declarator, ","), ";"),
+      seq(
+        repeat($._declaration_annotation),
+        repeat($.property_attribut),
+        "var",
+        sep1($._declarator, ","),
+        $._semicolon,
+      ),
 
     _declarator: ($) =>
       seq(
@@ -145,7 +173,13 @@ module.exports = grammar({
       ),
 
     constant_declaration: ($) =>
-      seq(repeat($.annotation), repeat($.property_attribut), "const", sep1($._declarator, ","), ";"),
+      seq(
+        repeat($._declaration_annotation),
+        repeat($.property_attribut),
+        "const",
+        sep1($._declarator, ","),
+        $._semicolon,
+      ),
 
     // https://help.adobe.com/fr_FR/as3/learn/WS5b3ccc516d4fbf351e63e3d118a9b90204-7f36.html
     property_attribut: ($) =>
@@ -158,7 +192,11 @@ module.exports = grammar({
         "final",
         "override",
         $.identifier, // namespace
+        // A conditional compilation constant, as in `CONFIG::release public function f():void {}`.
+        seq($.identifier, "::", $.identifier),
       ),
+
+    _semicolon: ($) => choice($._automatic_semicolon, ";"),
 
     accessor: ($) => choice("get", "set"),
 
@@ -188,15 +226,31 @@ module.exports = grammar({
         $.throw_statement,
         $.empty_statement,
         $.labeled_statement,
+        $.include_statement,
+        $.default_namespace_statement,
+        $.conditional_block,
+        $._statement_annotation,
       ),
 
-    import_statement: ($) => seq("import", $._data_type, ";"),
+    // Conditional compilation: `CONFIG::debug { ... }`.
+    conditional_block: ($) => seq(field("condition", $.namespace_expression), field("body", $.statement_block)),
 
-    use_statement: ($) => seq("use", "namespace", field("name", $._data_type), ";"),
+    include_statement: ($) => prec.right(seq("include", field("path", $.string), optional($._semicolon))),
 
-    expression_statement: ($) => seq($._expressions, ";"),
+    default_namespace_statement: ($) =>
+      // One token, so that `default:` of a `switch` is not the start of this.
+      seq(token(seq("default", /\s+/, "xml", /\s+/, "namespace")), "=", field("value", $.expression), $._semicolon),
 
-    statement_block: ($) => seq("{", repeat($.statement), "}"),
+    import_statement: ($) => seq("import", $._data_type, $._semicolon),
+
+    use_statement: ($) => seq("use", "namespace", field("name", $._data_type), $._semicolon),
+
+    expression_statement: ($) => seq($._expressions, $._semicolon),
+
+    // `{}` where a statement stands is a block, not an empty object left without its semicolon.
+    // A block statement takes the semicolon inserted after it, which would otherwise make `{}` an empty object.
+    statement_block: ($) => prec.right(PREC.PRIMARY + 1, seq($._block, optional($._automatic_semicolon))),
+    _block: ($) => prec(PREC.PRIMARY + 1, seq("{", repeat($.statement), "}")),
 
     if_statement: ($) =>
       prec.right(
@@ -212,7 +266,7 @@ module.exports = grammar({
 
     switch_statement: ($) => seq("switch", field("value", $.parenthesized_expression), field("body", $.switch_body)),
     switch_body: ($) => seq("{", repeat(choice($.switch_case, $.switch_default)), "}"),
-    switch_case: ($) => seq("case", field("value", $.expression), ":", field("body", repeat($.statement))),
+    switch_case: ($) => seq("case", field("value", $._expressions), ":", field("body", repeat($.statement))),
     switch_default: ($) => seq("default", ":", field("body", repeat($.statement))),
 
     for_statement: ($) =>
@@ -234,7 +288,7 @@ module.exports = grammar({
         "for",
         "(",
         optional("var"),
-        field("left", seq(choice($.identifier, $.subscript_expression), optional($.type_hint))),
+        field("left", seq(choice($.identifier, $.subscript_expression, $.member_expression), optional($.type_hint))),
         "in",
         field("right", $.expression),
         ")",
@@ -247,7 +301,7 @@ module.exports = grammar({
         "each",
         "(",
         optional("var"),
-        field("left", seq($.identifier, optional($.type_hint))),
+        field("left", seq(choice($.identifier, $.subscript_expression, $.member_expression), optional($.type_hint))),
         "in",
         field("right", $.expression),
         ")",
@@ -257,7 +311,15 @@ module.exports = grammar({
     while_statement: ($) => seq("while", field("condition", $.parenthesized_expression), field("body", $.statement)),
 
     do_statement: ($) =>
-      seq("do", field("body", $.statement), "while", field("condition", $.parenthesized_expression), ";"),
+      prec.right(
+        seq(
+          "do",
+          field("body", $.statement),
+          "while",
+          field("condition", $.parenthesized_expression),
+          optional($._semicolon),
+        ),
+      ),
 
     with_statement: ($) => seq("with", field("object", $.parenthesized_expression), field("body", $.statement)),
 
@@ -279,13 +341,13 @@ module.exports = grammar({
       ),
     finally_clause: ($) => seq("finally", field("body", $.statement_block)),
 
-    break_statement: ($) => seq("break", optional(field("label", $.identifier)), ";"),
+    break_statement: ($) => seq("break", optional(field("label", $.identifier)), $._semicolon),
 
-    continue_statement: ($) => seq("continue", optional(field("label", $.identifier)), ";"),
+    continue_statement: ($) => seq("continue", optional(field("label", $.identifier)), $._semicolon),
 
-    return_statement: ($) => seq("return", optional($.expression), ";"),
+    return_statement: ($) => seq("return", optional($._expressions), $._semicolon),
 
-    throw_statement: ($) => seq("throw", optional($.expression), ";"),
+    throw_statement: ($) => seq("throw", optional($._expressions), $._semicolon),
 
     empty_statement: ($) => ";",
 
@@ -313,6 +375,8 @@ module.exports = grammar({
 
     primary_expression: ($) =>
       choice(
+        // `dynamic` and `final` are keywords only before a declaration.
+        alias(choice("dynamic", "final"), $.identifier),
         $.subscript_expression,
         $.member_expression,
         $.descendant_expression,
@@ -344,47 +408,74 @@ module.exports = grammar({
         seq(
           field("object", choice($.expression)),
           ".",
-          field("property", choice($.identifier, "*", $.parenthesized_expression)),
+          field("property", choice($.identifier, "*", $.parenthesized_expression, alias("@*", $.identifier))),
         ),
       ),
 
     descendant_expression: ($) =>
-      prec(PREC.PRIMARY, seq(field("object", choice($.expression)), "..", field("property", $.identifier))),
+      prec(
+        PREC.PRIMARY,
+        seq(
+          field("object", $.expression),
+          "..",
+          field("property", choice($.identifier, "*", alias("@*", $.identifier))),
+        ),
+      ),
 
     namespace_expression: ($) =>
-      prec(PREC.PRIMARY, seq(field("object", choice($.expression)), "::", field("property", $.identifier))),
+      prec(
+        PREC.PRIMARY,
+        seq(
+          field(
+            "object",
+            choice($.expression, alias(choice("public", "private", "protected", "internal"), $.identifier)),
+          ),
+          "::",
+          field("property", choice($.identifier, "*", $.array)),
+        ),
+      ),
 
     parenthesized_expression: ($) => prec(PREC.PRIMARY, seq("(", $._expressions, ")")),
 
-    object: ($) => prec(PREC.PRIMARY, seq("{", optional(sep1($.pair, ",")), "}")),
+    object: ($) => prec(PREC.PRIMARY, seq("{", optional(seq(sep1($.pair, ","), optional(","))), "}")),
 
     pair: ($) => seq(field("key", choice($.identifier, $.string, $.number)), ":", field("value", $.expression)),
 
-    array: ($) => prec(PREC.PRIMARY, seq("[", optional(sep1($.expression, ",")), "]")),
+    // An array may leave elements out, as in `[a, , b]`.
+    array: ($) => prec(PREC.PRIMARY, seq("[", commaSepWithGaps($.expression), "]")),
 
-    vector: ($) =>
-      prec(
-        PREC.PRIMARY,
-        // The element type is a plain identifier, so a nested Vector literal type does not parse.
-        seq("<", field("type", $.identifier), ">", field("value", $.array)),
-      ),
+    vector: ($) => prec(PREC.PRIMARY, seq("<", field("type", $._data_type), ">", field("value", $.array))),
 
+    // E4X literals: elements, `<>...</>` lists and CDATA sections. `{}` embeds an expression.
     xml: ($) =>
       choice(
         seq(
           "<",
-          $.identifier,
-          repeat($.xml_attribute),
+          $._xml_tag,
+          repeat($._xml_attribute_or_code),
           ">",
-          choice(repeat($.xml), token(prec(-1, /[^<>{}\s][^<>{}]*/))),
+          repeat($._xml_content),
           "</",
-          $.identifier,
+          optional($._xml_tag),
           ">",
         ),
-        seq("<", $.identifier, repeat($.xml_attribute), "/>"),
+        seq("<", $._xml_tag, repeat($._xml_attribute_or_code), "/>"),
+        seq("<>", repeat($._xml_content), "</>"),
+        $._cdata,
+        $._xml_comment,
       ),
 
-    xml_attribute: ($) => seq($.identifier, "=", $.string),
+    _xml_tag: ($) => choice($.identifier, alias($._xml_name, $.identifier), $._xml_code),
+    // A name with `.`, `-` or `:` in it, such as `mx:Button`.
+    _xml_name: ($) => token(/[\p{L}_][\p{L}\p{Nd}_]*([.\-:][\p{L}\p{Nd}_]+)+/),
+    _xml_code: ($) => seq("{", $.expression, "}"),
+    _xml_attribute_or_code: ($) => choice($.xml_attribute, $._xml_code),
+    _xml_content: ($) => choice($.xml, $._xml_code, token(prec(-1, /[^<>{}\s][^<>{}]*/))),
+    _cdata: ($) => token(seq("<![CDATA[", /([^\]]|\][^\]]|\]\]+[^\]>])*/, /\]+\]>/)),
+    _xml_comment: ($) => token(seq("<!--", /([^-]|-[^-])*/, "-->")),
+
+    xml_attribute: ($) =>
+      seq(choice($.identifier, alias($._xml_name, $.identifier), $._xml_code), "=", choice($.string, $._xml_code)),
 
     anonymous_function: ($) =>
       prec(
@@ -396,7 +487,7 @@ module.exports = grammar({
           field("parameters", optional($.function_parameters)),
           ")",
           optional(field("return_type", $.type_hint)),
-          field("body", $.statement_block),
+          field("body", alias($._block, $.statement_block)),
         ),
       ),
 
@@ -407,23 +498,27 @@ module.exports = grammar({
       ),
 
     assignment_expression: ($) =>
-      prec(
-        PREC.ASSIGNEMENT,
-        seq(
-          field("left", choice($.member_expression, $.subscript_expression, $.identifier)),
-          "=",
-          field("right", $.expression),
-        ),
-      ),
+      prec(PREC.ASSIGNEMENT, seq(field("left", $._assignable), "=", field("right", $.expression))),
 
     augmented_assignment_expression: ($) =>
       prec(
         PREC.ASSIGNEMENT,
         seq(
-          field("left", choice($.member_expression, $.subscript_expression, $.identifier)),
+          field("left", $._assignable),
           field("operator", choice("*=", "/=", "%=", "+=", "-=", "<<=", ">>=", ">>>=", "&=", "^=", "|=", "&&=", "||=")),
           field("right", $.expression),
         ),
+      ),
+
+    _assignable: ($) =>
+      choice(
+        $.member_expression,
+        $.subscript_expression,
+        $.identifier,
+        $.namespace_expression,
+        $.descendant_expression,
+        $.parenthesized_expression,
+        alias(choice("dynamic", "final"), $.identifier),
       ),
 
     unary_expression: ($) =>
@@ -607,6 +702,10 @@ module.exports = grammar({
     block_comment: ($) => token(seq("/*", repeat(choice(/[^*]/, /\*+[^*/]/)), /\*+\//)),
   },
 });
+
+function commaSepWithGaps(rule) {
+  return seq(optional(rule), repeat(seq(",", optional(rule))));
+}
 
 function sep1(rule, separator) {
   return seq(rule, repeat(seq(separator, rule)));

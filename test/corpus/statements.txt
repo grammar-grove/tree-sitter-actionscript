@@ -252,3 +252,176 @@ outer: while (true) {
         (break_statement
           (identifier))
         (return_statement)))))
+
+===================================
+Semicolons left out at line ends
+===================================
+
+package {
+  public class Depot {
+    include "Version.as"
+    private var count:int = 0
+    [Bindable]
+    public function get size():uint {
+      return count
+    }
+    [Event(name="stored", type="flash.events.Event")]
+  }
+}
+
+---
+
+(program
+  (package_declaration
+    (statement_block
+      (class_declaration
+        (class_attribut)
+        (identifier)
+        (statement_block
+          (include_statement
+            (string))
+          (variable_declaration
+            (property_attribut)
+            (identifier)
+            (type_hint
+              (identifier))
+            (number))
+          (function_declaration
+            (annotation
+              (identifier))
+            (property_attribut)
+            (accessor)
+            (identifier)
+            (type_hint
+              (identifier))
+            (statement_block
+              (return_statement
+                (identifier))))
+          (annotation
+            (identifier)
+            (assignment_expression
+              (identifier)
+              (string))
+            (assignment_expression
+              (identifier)
+              (string))))))))
+
+===================================
+E4X, gaps and trailing commas
+===================================
+
+var list:Vector.<Vector.<int>> = new <Vector.<int>>[]
+var node = <mx:box id={key}><!-- note -->{label}</mx:box>
+var empty = <><![CDATA[ a < b ]]></>
+var values = [1, , 3,]
+var table = {a: 1,}
+node.@id = node..item.@*
+default xml namespace = ns
+
+---
+
+(program
+  (variable_declaration
+    (identifier)
+    (type_hint
+      (generic_data_type
+        (identifier)
+        (generic_data_type
+          (identifier)
+          (identifier))))
+    (new_expression
+      (vector
+        (generic_data_type
+          (identifier)
+          (identifier))
+        (array))))
+  (variable_declaration
+    (identifier)
+    (xml
+      (identifier)
+      (xml_attribute
+        (identifier)
+        (identifier))
+      (xml)
+      (identifier)
+      (identifier)))
+  (variable_declaration
+    (identifier)
+    (xml
+      (xml)))
+  (variable_declaration
+    (identifier)
+    (array
+      (number)
+      (number)))
+  (variable_declaration
+    (identifier)
+    (object
+      (pair
+        (identifier)
+        (number))))
+  (expression_statement
+    (assignment_expression
+      (member_expression
+        (identifier)
+        (identifier))
+      (member_expression
+        (descendant_expression
+          (identifier)
+          (identifier))
+        (identifier))))
+  (default_namespace_statement
+    (identifier)))
+
+===================================
+Conditional compilation and keywords as names
+===================================
+
+CONFIG::debug {
+  public::store(1)
+}
+CONFIG::release public function f():void {}
+dynamic = final
+switch (kind) {
+  case A, B:
+    break
+  default:
+}
+
+---
+
+(program
+  (conditional_block
+    (namespace_expression
+      (identifier)
+      (identifier))
+    (statement_block
+      (expression_statement
+        (call_expression
+          (namespace_expression
+            (identifier)
+            (identifier))
+          (number)))))
+  (function_declaration
+    (property_attribut
+      (identifier)
+      (identifier))
+    (property_attribut)
+    (identifier)
+    (type_hint
+      (identifier))
+    (statement_block))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (identifier)))
+  (switch_statement
+    (parenthesized_expression
+      (identifier))
+    (switch_body
+      (switch_case
+        (sequence_expression
+          (identifier)
+          (identifier))
+        (break_statement))
+      (switch_default))))

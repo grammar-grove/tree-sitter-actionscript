@@ -37,7 +37,7 @@
   "as" "break" "case" "catch" "class" "const" "continue" "default" "delete" "do" "each" "else" "extends" "final"
   "finally" "for" "function" "get" "if" "implements" "import" "in" "instanceof" "interface" "internal" "is"
   "namespace" "new" "override" "package" "private" "protected" "public" "return" "set" "static" "switch" "throw" "try"
-  "typeof" "use" "var" "void" "while" "with" "dynamic"
+  "typeof" "use" "var" "void" "while" "with" "dynamic" "include"
 ] @keyword
 
 [
