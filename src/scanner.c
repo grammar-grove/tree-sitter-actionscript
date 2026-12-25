@@ -121,12 +121,12 @@ static bool starts_statement(TSLexer *lexer) {
     }
     static const char *const OPERATORS[] = {"as", "in", "is", "instanceof"};
     for (unsigned i = 0; i < sizeof(OPERATORS) / sizeof(OPERATORS[0]); i++) {
-        const char *operator= OPERATORS[i];
+        const char *name = OPERATORS[i];
         unsigned j = 0;
-        while (operator[j] && operator[j] == word[j]) {
+        while (name[j] && name[j] == word[j]) {
             j++;
         }
-        if (!operator[j] && j == length) {
+        if (!name[j] && j == length) {
             return false;
         }
     }
