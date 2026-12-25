@@ -2425,22 +2425,8 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "STRING",
-                "value": "dynamic"
-              },
-              {
-                "type": "STRING",
-                "value": "final"
-              }
-            ]
-          },
-          "named": true,
-          "value": "identifier"
+          "type": "SYMBOL",
+          "name": "_contextual_name"
         },
         {
           "type": "SYMBOL",
@@ -3517,24 +3503,32 @@
           "name": "parenthesized_expression"
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "STRING",
-                "value": "dynamic"
-              },
-              {
-                "type": "STRING",
-                "value": "final"
-              }
-            ]
-          },
-          "named": true,
-          "value": "identifier"
+          "type": "SYMBOL",
+          "name": "_contextual_name"
         }
       ]
+    },
+    "_contextual_name": {
+      "type": "ALIAS",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "dynamic"
+          },
+          {
+            "type": "STRING",
+            "value": "final"
+          },
+          {
+            "type": "STRING",
+            "value": "include"
+          }
+        ]
+      },
+      "named": true,
+      "value": "identifier"
     },
     "unary_expression": {
       "type": "PREC",

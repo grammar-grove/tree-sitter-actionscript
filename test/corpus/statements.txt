@@ -425,3 +425,22 @@ switch (kind) {
           (identifier))
         (break_statement))
       (switch_default))))
+
+================================================================================
+include as a variable and function name
+================================================================================
+
+include = 1;
+include(include);
+
+--------------------------------------------------------------------------------
+
+(program
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (identifier))))

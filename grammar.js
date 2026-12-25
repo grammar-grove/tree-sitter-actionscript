@@ -375,8 +375,7 @@ module.exports = grammar({
 
     primary_expression: ($) =>
       choice(
-        // `dynamic` and `final` are keywords only before a declaration.
-        alias(choice("dynamic", "final"), $.identifier),
+        $._contextual_name,
         $.subscript_expression,
         $.member_expression,
         $.descendant_expression,
@@ -518,8 +517,11 @@ module.exports = grammar({
         $.namespace_expression,
         $.descendant_expression,
         $.parenthesized_expression,
-        alias(choice("dynamic", "final"), $.identifier),
+        $._contextual_name,
       ),
+
+    // `dynamic` and `final` are keywords only before a declaration, `include` only before a path.
+    _contextual_name: ($) => alias(choice("dynamic", "final", "include"), $.identifier),
 
     unary_expression: ($) =>
       prec(
